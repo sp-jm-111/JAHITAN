@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🧵 缝纫课堂小游戏（三合一）</title>
+
+  <style>
+    :root{
+      --bg: #f6f7fb;
+      --card: rgba(255,255,255,.78);
+      --text: #101223;
+      --muted: #5b5f74;
+      --line: rgba(17, 24, 39, .10);
+      --shadow: 0 12px 36px rgba(16,18,35,.08);
+      --shadow2: 0 6px 20px rgba(16,18,35,.06);
+      --radius: 22px;
+      --radius2: 16px;
+      --focus: rgba(59,130,246,.35);
+      --good: #16a34a;
+      --bad: #dc2626;
+      --blue: #1e5bff;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at 15% 0%, rgba(99,102,241,.18), transparent 55%),
+        radial-gradient(900px 500px at 85% 15%, rgba(34,197,94,.14), transparent 55%),
+        radial-gradient(700px 420px at 50% 110%, rgba(251,191,36,.18), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, "Noto Sans SC", sans-serif;
+      letter-spacing: .1px;
+    }
+
+    .wrap{ max-width: 1120px; margin:0 auto; padding: 16px; }
+
+    header{
+      position: sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: rgba(255,255,255,.72);
+      border-bottom: 1px solid var(--line);
+    }
+    header .wrap{ padding: 14px 16px; }
+
+    h1{
+      margin:0 0 6px;
+      font-size: 18px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .brandDot{
+      width: 12px; height: 12px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(99,102,241,1), rgba(34,197,94,1));
+      box-shadow: 0 6px 16px rgba(99,102,241,.25);
+      flex: 0 0 auto;
+    }
+    .sub{
+      font-size: 12px; color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .topbar{
+      display:flex; gap:10px; flex-wrap:wrap;
+      align-items:center; margin: 10px 0 14px;
+    }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      background: rgba(255,255,255,.72);
+      box-shadow: var(--shadow2);
+    }
+
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin: 12px 0 16px;
+    }
+    button.tab{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.80);
+      padding: 10px 12px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-weight: 900;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
+      box-shadow: var(--shadow2);
+    }
+    button.tab:hover{ transform: translateY(-1px); }
+    button.tab.active{
+      border-color: rgba(99,102,241,.55);
+      background: linear-gradient(180deg, rgba(99,102,241,.14), rgba(255,255,255,.85));
+      box-shadow: 0 16px 40px rgba(99,102,241,.12);
+    }
+
+    .btn{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.75);
+      padding: 10px 12px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-weight: 900;
+      transition: transform .12s ease, background .12s ease, box-shadow .12s ease, border-color .12s ease;
+      box-shadow: var(--shadow2);
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.92); }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+    .btn.primary{
+      border-color: rgba(99,102,241,.55);
+      background: linear-gradient(180deg, rgba(99,102,241,.18), rgba(255,255,255,.85));
+    }
+    .btn:disabled{ opacity:.6; cursor:not-allowed; transform:none; }
+
+    button:focus-visible, select:focus-visible{
+      outline: none;
+      box-shadow: 0 0 0 4px var(--focus);
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .hint{
+      padding: 10px 12px;
+      border-radius: var(--radius2);
+      background: rgba(255, 248, 214, .85);
+      border: 1px solid rgba(251, 191, 36, .35);
+      font-size: 12px;
+      line-height: 1.55;
+      box-shadow: var(--shadow2);
+    }
+    .muted{ color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .tile{
+      border: 1px dashed rgba(99,102,241,.35);
+      background: rgba(255,255,255,.65);
+      border-radius: 18px;
+      padding: 12px;
+      cursor:pointer;
+      min-height: 64px;
+      display:flex; align-items:center; justify-content:center;
+      text-align:center;
+      user-select:none;
+      font-weight: 900;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
+      box-shadow: var(--shadow2);
+    }
+    .tile:hover{ transform: translateY(-1px); background: rgba(255,255,255,.88); }
+    .tile.selected{
+      border-style: solid;
+      border-color: rgba(99,102,241,.65);
+      background: rgba(99,102,241,.10);
+    }
+    .tile.matched{
+      border-style: solid;
+      border-color: rgba(34,197,94,.65);
+      background: rgba(34,197,94,.10);
+      cursor: default;
+    }
+
+    .row{ display:flex; gap:12px; flex-wrap:wrap; margin-top: 10px; }
+    .col{ flex:1; min-width: 300px; }
+
+    .box{
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: rgba(255,255,255,.70);
+      box-shadow: var(--shadow2);
+    }
+    .qtitle{ font-size: 14px; font-weight: 1000; margin:0 0 6px; }
+    .ans{ display:flex; gap:8px; flex-wrap:wrap; margin-top: 8px; }
+
+    img.photo{
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      display:block;
+      background:#fff;
+      box-shadow: var(--shadow2);
+    }
+    canvas{
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      width: 100%;
+      height: auto;
+      display:block;
+      box-shadow: var(--shadow2);
+    }
+
+    select{
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.85);
+      font-weight: 900;
+      box-shadow: var(--shadow2);
+    }
+
+    .divider{ height:1px; background: rgba(17,24,39,.08); margin: 10px 0; }
+
+    .note{
+      border-left: 4px solid rgba(99,102,241,.7);
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(99,102,241,.08);
+      font-size: 12px;
+      color: rgba(16,18,35,.85);
+      line-height:1.55;
+      box-shadow: var(--shadow2);
+    }
+
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255,255,255,.85);
+    }
+
+    footer{
+      padding:16px 0;
+      text-align:center;
+      color: rgba(16,18,35,.55);
+      font-size:12px;
+    }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(16,18,35,.88);
+      color: white;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 13px;
+      box-shadow: 0 16px 40px rgba(16,18,35,.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+      z-index: 9999;
+      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+    .toast.ok{ background: rgba(22,163,74,.92); }
+    .toast.no{ background: rgba(220,38,38,.92); }
+
+    @media (max-width: 520px){
+      .wrap{ padding: 12px; }
+      button.tab, .btn, select{ width: 100%; justify-content:center; }
+      .pill{ width: 100%; justify-content:center; }
+      .col{ min-width: 100%; }
+      .toast{ font-size: 12px; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <h1 id="title"><span class="brandDot"></span> 🧵 缝纫课堂小游戏：三合一（工具 + 针法 + 布料模拟）</h1>
+    <div class="sub" id="subtitle">离线可用｜中英切换｜游戏1/2/3都会提示对不对（游戏3不显示ABC）｜游戏2含锁边缝；游戏3不含锁边缝</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="topbar">
+    <span class="pill" id="pillHotkey">快捷键：<span class="kbd">N</span> 下一题（针法闯关）</span>
+    <button class="btn" id="toggleLang">EN</button>
+    <button class="btn" id="resetAll">重置全部</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="tools" id="tabTools">① 工具配对</button>
+    <button class="tab" data-tab="quiz" id="tabQuiz">② 认针法闯关</button>
+    <button class="tab" data-tab="sim" id="tabSim">③ 布料缝纫模拟</button>
+  </div>
+
+  <!-- 1) Tools match -->
+  <section id="tools" class="card">
+    <h2 style="margin:0 0 8px; font-size:16px;" id="toolsH2">① 认工具配对（点两张卡配对）</h2>
+    <div class="muted" id="toolsDesc">玩法：先点“工具”，再点“用途”。配对后会告诉对不对。</div>
+
+    <div style="height:10px"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <button class="btn primary" id="newTools">换一组题目</button>
+      <span class="hint" id="toolsHint">提示：针、线、剪刀、尺、顶针等。</span>
+    </div>
+
+    <div style="height:10px"></div>
+    <div class="grid" id="toolsGrid"></div>
+
+    <div style="height:10px"></div>
+    <div class="note" id="toolsFooter">老师用法：投影示范 1 对 → 学生小组轮流完成全部配对当作练习。</div>
+  </section>
+
+  <!-- 2) Stitch quiz (INCLUDES blanket stitch) -->
+  <section id="quiz" class="card" style="display:none;">
+    <h2 style="margin:0 0 8px; font-size:16px;" id="quizH2">② 手缝方法闯关（看图猜针法 + 选用途）</h2>
+    <div class="muted" id="quizDesc">每题两关：先选“针法名称”，再选“用途”。每关会告诉对不对。</div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px;">
+      <button class="btn primary" id="nextQ">下一题</button>
+      <button class="btn" id="showAns">显示答案</button>
+      <button class="btn" id="toggleView">切换：示意图</button>
+      <span class="hint" id="quizHint">提示：回针缝更牢；疏缝很长很松；缲针缝包边；锁边缝防散开；千鸟缝有“咬布回针”。</span>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <img id="photo" class="photo" alt="stitch photo" />
+        <canvas id="cvQuiz" width="980" height="360" style="display:none;"></canvas>
+        <div class="muted" style="margin-top:8px" id="qMeta">—</div>
+      </div>
+
+      <div class="col">
+        <div class="box">
+          <div class="qtitle" id="q1Title">第1关：这是什么针法？（单选）</div>
+          <div class="ans" id="nameChoices"></div>
+
+          <div style="height:12px"></div>
+
+          <div class="qtitle" id="q2Title">第2关：它最适合用来做什么？（单选）</div>
+          <div class="ans" id="useChoices"></div>
+
+          <div style="height:12px"></div>
+          <div class="note" id="quizNote">说明：这是练习活动。老师可以请学生说出理由（例如：为什么回针缝更牢？）。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3) Simulator (NO blanket stitch) -->
+  <section id="sim" class="card" style="display:none;">
+    <h2 style="margin:0 0 8px; font-size:16px;" id="simH2">③ 布料缝纫模拟（正反面 + Level 1~3 练习）</h2>
+    <div class="muted" id="simDesc">移动滑鼠当“针”，点击落针点。按「检查」会告诉 ✅通过 / ❌需改进（不显示ABC）。</div>
+
+    <div class="row" style="margin-top:12px;">
+      <div class="col">
+        <canvas id="cvSim" width="1000" height="520"></canvas>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px;">
+          <span class="pill" id="lblStitch">针法：</span>
+          <select id="stitchSel"></select>
+
+          <span class="pill" id="lblLevel">关卡：</span>
+          <select id="levelSel">
+            <option value="1">Level 1（全引导）</option>
+            <option value="2">Level 2（半引导）</option>
+            <option value="3">Level 3（无引导）</option>
+          </select>
+
+          <button class="btn primary" id="modeBtn">教学模式：开</button>
+          <button class="btn" id="faceBtn">正面</button>
+
+          <button class="btn" id="undoBtn">撤销一针</button>
+          <button class="btn" id="clearBtn">清空</button>
+
+          <button class="btn primary" id="checkBtn">检查（对/不对）</button>
+
+          <span class="pill" id="simTipKey">快捷键：<span class="kbd">M</span> 模式 <span class="kbd">Z</span> 撤销 <span class="kbd">C</span> 清空</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="box">
+          <div class="qtitle" id="hintTitle">提示区</div>
+          <div class="muted" id="diagBox">—</div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="hint" id="simHint"></div>
+        <div class="note" style="margin-top:10px" id="simTeacher">
+          老师用法：<br/>
+          ① Level 1 全引导：带全班练一次（认方向/节奏）<br/>
+          ② Level 2 半引导：只给起点终点，训练“判断步骤”<br/>
+          ③ Level 3 无引导：自由练习；按「检查」得到对/不对与改进建议<br/>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  Made for classroom practice · Offline-ready · Sewing Innovation
+</footer>
+
+<div id="toast" class="toast">提示</div>
+
+<script>
+/* =========================================================
+   Toast
+========================================================= */
+function showToast(msg, ok=true){
+  const t=document.getElementById("toast");
+  t.textContent=msg;
+  t.classList.remove("ok","no","show");
+  t.classList.add(ok ? "ok":"no");
+  requestAnimationFrame(()=> t.classList.add("show"));
+  clearTimeout(showToast._tm);
+  showToast._tm=setTimeout(()=> t.classList.remove("show"), 1200);
+}
+
+/* =========================================================
+   Language
+========================================================= */
+let LANG = "zh";
+
+const UI = {
+  zh: {
+    title:"🧵 缝纫课堂小游戏：三合一（工具 + 针法 + 布料模拟）",
+    subtitle:"离线可用｜中英切换｜游戏1/2/3都会提示对不对（游戏3不显示ABC）｜游戏2含锁边缝；游戏3不含锁边缝",
+    tabTools:"① 工具配对", tabQuiz:"② 认针法闯关", tabSim:"③ 布料缝纫模拟",
+    resetAll:"重置全部",
+    hotkey:`快捷键：<span class="kbd">N</span> 下一题（针法闯关）`,
+    toolsH2:"① 认工具配对（点两张卡配对）",
+    toolsDesc:"玩法：先点“工具”，再点“用途”。配对后会告诉对不对。",
+    newTools:"换一组题目",
+    toolsHint:"提示：针、线、剪刀、尺、顶针等。",
+    toolsFooter:"老师用法：投影示范 1 对 → 学生小组轮流完成全部配对当作练习。",
+    quizH2:"② 手缝方法闯关（看图猜针法 + 选用途）",
+    quizDesc:"每题两关：先选“针法名称”，再选“用途”。每关会告诉对不对。",
+    nextQ:"下一题",
+    showAns:"显示答案",
+    toggleToDiagram:"切换：示意图",
+    toggleToPhoto:"切换：照片",
+    quizHint:"提示：回针缝更牢；疏缝很长很松；缲针缝包边；锁边缝防散开；千鸟缝有“咬布回针”。",
+    q1Title:"第1关：这是什么针法？（单选）",
+    q2Title:"第2关：它最适合用来做什么？（单选）",
+    quizNote:"说明：这是练习活动。老师可以请学生说出理由。",
+    simH2:"③ 布料缝纫模拟（正反面 + Level 1~3 练习）",
+    simDesc:"移动滑鼠当“针”，点击落针点。按「检查」会告诉 ✅通过 / ❌需改进（不显示ABC）。",
+    stitch:"针法：",
+    level:"关卡：",
+    level1:"Level 1（全引导）",
+    level2:"Level 2（半引导）",
+    level3:"Level 3（无引导）",
+    teachOn:"教学模式：开",
+    teachOff:"教学模式：关",
+    faceFront:"正面",
+    faceBack:"背面",
+    undo:"撤销一针",
+    clear:"清空",
+    check:"检查（对/不对）",
+    hintTitle:"提示区",
+    dash:"—",
+    needMore:"请先缝 6 针以上，再检查。",
+    tipsPrefix:"本针法提示：",
+    pass:"✅ 通过",
+    improve:"❌ 需改进",
+    okMatch:"✅ 配对正确！",
+    noMatch:"❌ 不对，再试试",
+    s1ok:"✅ 第1关正确",
+    s1no:"❌ 第1关不对",
+    s2ok:"✅ 第2关正确",
+    s2no:"❌ 第2关不对",
+    bothok:"🎉 两关都正确！"
+  },
+  en: {
+    title:"🧵 Sewing Class Games (All-in-One)",
+    subtitle:"Offline | Bilingual | Games show correct/wrong (Game 3 no ABC) | Game 2 includes Blanket stitch; Game 3 excludes it",
+    tabTools:"① Match Tools", tabQuiz:"② Stitch Quiz", tabSim:"③ Fabric Simulator",
+    resetAll:"Reset all",
+    hotkey:`Hotkey: <span class="kbd">N</span> Next (Quiz)`,
+    toolsH2:"① Match Tools (tap 2 cards)",
+    toolsDesc:"Tap a tool, then its use. You’ll get correct/wrong feedback.",
+    newTools:"New set",
+    toolsHint:"Tip: needle, thread, scissors, ruler, thimble, etc.",
+    toolsFooter:"Teacher tip: demo 1 pair → groups complete all pairs for practice.",
+    quizH2:"② Hand Stitch Quiz (identify + best use)",
+    quizDesc:"Two stages: pick stitch name, then best use. Each stage shows correct/wrong.",
+    nextQ:"Next question",
+    showAns:"Show answer",
+    toggleToDiagram:"Switch: Diagram",
+    toggleToPhoto:"Switch: Photo",
+    quizHint:"Tip: Back stitch is stronger; basting is long & loose; overcast wraps edge; blanket prevents fraying; herringbone uses small backstitch ‘bites’.",
+    q1Title:"Stage 1: Which stitch is this? (single choice)",
+    q2Title:"Stage 2: Best use? (single choice)",
+    quizNote:"Note: Practice activity. Teacher can ask students to explain why.",
+    simH2:"③ Fabric Simulator (front/back + Level 1~3 practice)",
+    simDesc:"Move mouse as needle; click to puncture. Press ‘Check’ to get pass/improve (no ABC).",
+    stitch:"Stitch:",
+    level:"Level:",
+    level1:"Level 1 (full guide)",
+    level2:"Level 2 (partial guide)",
+    level3:"Level 3 (no guide)",
+    teachOn:"Teaching mode: ON",
+    teachOff:"Teaching mode: OFF",
+    faceFront:"Front",
+    faceBack:"Back",
+    undo:"Undo",
+    clear:"Clear",
+    check:"Check (right/wrong)",
+    hintTitle:"Tips",
+    dash:"—",
+    needMore:"Sew at least 6 stitches before checking.",
+    tipsPrefix:"Tip:",
+    pass:"✅ Pass",
+    improve:"❌ Improve",
+    okMatch:"✅ Correct match!",
+    noMatch:"❌ Not quite. Try again.",
+    s1ok:"✅ Stage 1 correct",
+    s1no:"❌ Stage 1 wrong",
+    s2ok:"✅ Stage 2 correct",
+    s2no:"❌ Stage 2 wrong",
+    bothok:"🎉 Both correct!"
+  }
+};
+
+/* =========================================================
+   Tabs
+========================================================= */
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab=btn.dataset.tab;
+    ['tools','quiz','sim'].forEach(id=>{
+      document.getElementById(id).style.display = (id===tab) ? 'block' : 'none';
+    });
+  });
+});
+
+/* =========================================================
+   Helpers
+========================================================= */
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+function mean(arr){ return arr.reduce((s,x)=>s+x,0)/Math.max(1,arr.length); }
+function angleDeg(a,b){ return Math.atan2(b.y-a.y, b.x-a.x) * 180/Math.PI; }
+
+/* =========================================================
+   Game 1: Tools Match (with correct/wrong)
+========================================================= */
+const toolsBank=[
+  { tool:{zh:"针", en:"Needle"}, use:{zh:"穿过布料缝合", en:"Pass through fabric to sew"} },
+  { tool:{zh:"线", en:"Thread"}, use:{zh:"连接布料", en:"Join fabric pieces"} },
+  { tool:{zh:"剪刀", en:"Scissors"}, use:{zh:"剪布或剪线", en:"Cut fabric or thread"} },
+  { tool:{zh:"顶针", en:"Thimble"}, use:{zh:"保护手指，推针更安全", en:"Protect finger and push needle safely"} },
+  { tool:{zh:"尺", en:"Ruler"}, use:{zh:"量长度，画直线", en:"Measure and draw straight lines"} },
+  { tool:{zh:"针插", en:"Pin cushion"}, use:{zh:"收纳针，避免刺伤", en:"Store needles/pins safely"} },
+  { tool:{zh:"珠针", en:"Pins"}, use:{zh:"固定布料位置", en:"Hold fabric in place"} },
+  { tool:{zh:"粉笔/画线笔", en:"Tailor’s chalk"}, use:{zh:"在布上做记号", en:"Mark on fabric"} },
+  { tool:{zh:"拆线器", en:"Seam ripper"}, use:{zh:"拆掉缝错的线", en:"Remove wrong stitches"} },
+  { tool:{zh:"软尺", en:"Measuring tape"}, use:{zh:"量弧度与尺寸", en:"Measure curves and size"} },
+];
+
+const toolsGrid=document.getElementById('toolsGrid');
+let selectedTools=[], toolPairs=[];
+
+function newToolsSet(){
+  selectedTools=[]; toolsGrid.innerHTML="";
+  toolPairs=shuffle(toolsBank).slice(0,6);
+
+  const cards=[];
+  toolPairs.forEach((p,idx)=>{
+    cards.push({id:idx,type:"tool",text:(LANG==="zh"?p.tool.zh:p.tool.en)});
+    cards.push({id:idx,type:"use", text:(LANG==="zh"?p.use.zh:p.use.en)});
+  });
+
+  shuffle(cards).forEach(card=>{
+    const div=document.createElement('div');
+    div.className='tile'; div.textContent=card.text;
+    div.dataset.id=card.id; div.dataset.type=card.type;
+
+    div.addEventListener('click', ()=>{
+      if(div.classList.contains('matched')||div.classList.contains('selected')) return;
+
+      div.classList.add('selected');
+      selectedTools.push(div);
+
+      if(selectedTools.length===2){
+        const [a,b]=selectedTools;
+        const ok=(a.dataset.id===b.dataset.id)&&(a.dataset.type!==b.dataset.type);
+
+        setTimeout(()=>{
+          a.classList.remove('selected');
+          b.classList.remove('selected');
+
+          if(ok){
+            a.classList.add('matched');
+            b.classList.add('matched');
+            showToast(UI[LANG].okMatch, true);
+          }else{
+            showToast(UI[LANG].noMatch, false);
+          }
+          selectedTools=[];
+        },220);
+      }
+    });
+
+    toolsGrid.appendChild(div);
+  });
+}
+document.getElementById('newTools').addEventListener('click', newToolsSet);
+
+/* =========================================================
+   Game 2: Stitch Quiz (correct/wrong) includes blanket stitch
+========================================================= */
+let QUIZ_VIEW = "photo";
+const photoEl=document.getElementById('photo');
+const cvQuiz=document.getElementById('cvQuiz');
+const qctx=cvQuiz.getContext('2d');
+const nameChoices=document.getElementById('nameChoices');
+const useChoices=document.getElementById('useChoices');
+const metaEl=document.getElementById('qMeta');
+
+let pickedName=null;
+let pickedUse=null;
+
+const STITCH_PHOTOS_QUIZ = [
+  "baste.png","running.png","back.png","overcast.png","herringbone.png","blanket.png"
+];
+
+function quizBg(){
+  qctx.clearRect(0,0,cvQuiz.width,cvQuiz.height);
+  qctx.fillStyle="#fff"; qctx.fillRect(0,0,cvQuiz.width,cvQuiz.height);
+  qctx.strokeStyle="#eef0f7"; qctx.lineWidth=1;
+  for(let x=0;x<=cvQuiz.width;x+=28){ qctx.beginPath(); qctx.moveTo(x,0); qctx.lineTo(x,cvQuiz.height); qctx.stroke(); }
+  for(let y=0;y<=cvQuiz.height;y+=28){ qctx.beginPath(); qctx.moveTo(0,y); qctx.lineTo(cvQuiz.width,y); qctx.stroke(); }
+  const edgeY=240;
+  qctx.fillStyle="#f7f8ff"; qctx.fillRect(0,edgeY,cvQuiz.width,cvQuiz.height-edgeY);
+  qctx.strokeStyle="#111"; qctx.lineWidth=3;
+  qctx.beginPath(); qctx.moveTo(110,edgeY); qctx.lineTo(870,edgeY); qctx.stroke();
+  qctx.setLineDash([7,7]); qctx.strokeStyle="#222"; qctx.lineWidth=2;
+  qctx.beginPath(); qctx.moveTo(110,160); qctx.lineTo(870,160); qctx.stroke();
+  qctx.setLineDash([]);
+}
+function drawRunning(len,gap){
+  quizBg();
+  qctx.strokeStyle="#111"; qctx.lineWidth=8; qctx.lineCap="round";
+  let x=140; while(x<870){ qctx.beginPath(); qctx.moveTo(x,160); qctx.lineTo(Math.min(x+len,870),160); qctx.stroke(); x+=len+gap; }
+}
+function drawBack(){
+  quizBg();
+  qctx.strokeStyle="#111"; qctx.lineWidth=8; qctx.lineCap="round";
+  const y=160;
+  let x=150;
+  const step=75;
+  for(let i=0;i<9;i++){
+    qctx.beginPath(); qctx.moveTo(x,y); qctx.lineTo(x+40,y); qctx.stroke();
+    qctx.lineWidth=10; qctx.beginPath(); qctx.moveTo(x+40,y); qctx.lineTo(x-18,y); qctx.stroke();
+    qctx.lineWidth=8;
+    x+=step;
+  }
+}
+function drawOvercast(){
+  quizBg();
+  const edgeY=240;
+  const topY  = edgeY - 95;
+  const dxIn  = 18;
+  let x=170;
+  qctx.strokeStyle="#111"; qctx.lineWidth=8; qctx.lineCap="round";
+  for(let i=0;i<9;i++){
+    qctx.beginPath();
+    qctx.moveTo(x-dxIn, topY);
+    qctx.lineTo(x, edgeY);
+    qctx.stroke();
+    x+=70;
+  }
+}
+function drawHerringbone(){
+  quizBg();
+  const yMid=160, yTop=yMid-55, yBot=yMid+55;
+  let x=150;
+  const step=90, upDx=45, bite=18;
+  qctx.strokeStyle="#111"; qctx.lineWidth=8; qctx.lineCap="round";
+  let p={x:x, y:yBot};
+  for(let i=0;i<6;i++){
+    const topIn={x:x+upDx, y:yTop};
+    const topOut={x:topIn.x-bite, y:yTop};
+    const botIn={x:x+step, y:yBot};
+    const botOut={x:botIn.x-bite, y:yBot};
+    qctx.beginPath(); qctx.moveTo(p.x,p.y); qctx.lineTo(topIn.x,topIn.y); qctx.stroke();
+    qctx.beginPath(); qctx.moveTo(topIn.x,topIn.y); qctx.lineTo(topOut.x,topOut.y); qctx.stroke();
+    qctx.beginPath(); qctx.moveTo(topOut.x,topOut.y); qctx.lineTo(botIn.x,botIn.y); qctx.stroke();
+    qctx.beginPath(); qctx.moveTo(botIn.x,botIn.y); qctx.lineTo(botOut.x,botOut.y); qctx.stroke();
+    p=botOut;
+    x+=step;
+  }
+}
+function drawBlanket(){
+  quizBg();
+  const edgeY=240;
+  let x=170;
+  qctx.strokeStyle="#111"; qctx.lineWidth=8; qctx.lineCap="round";
+  for(let i=0;i<8;i++){
+    const x0=x+i*75;
+    qctx.beginPath(); qctx.moveTo(x0, edgeY-55); qctx.lineTo(x0, edgeY); qctx.stroke();
+    qctx.beginPath(); qctx.moveTo(x0, edgeY-55); qctx.lineTo(x0+32, edgeY-55); qctx.stroke();
+    qctx.beginPath(); qctx.moveTo(x0+32, edgeY-55); qctx.lineTo(x0+32, edgeY); qctx.stroke();
+  }
+}
+
+const stitchBankQuiz = [
+  {key:"baste", name:{zh:"疏缝",en:"Basting"}, use:{zh:"暂时固定布料（缝之前先定位）",en:"Temporary hold before final sewing"}, tips:{zh:"针脚很长、线很松，之后容易拆掉。",en:"Very long & loose stitches, easy to remove later."}, photo:STITCH_PHOTOS_QUIZ[0], draw:()=>drawRunning(72,44)},
+  {key:"running", name:{zh:"细缝",en:"Running stitch"}, use:{zh:"一般缝合（轻薄布料/简单连接）",en:"General sewing for light fabric / simple seams"}, tips:{zh:"针脚短而均匀，缝出来整齐。",en:"Short, even stitches for neat seams."}, photo:STITCH_PHOTOS_QUIZ[1], draw:()=>drawRunning(30,16)},
+  {key:"back", name:{zh:"回针缝",en:"Back stitch"}, use:{zh:"牢固缝合（受力处更牢）",en:"Strong seams for stress points"}, tips:{zh:"向前一针，再回到上一针洞落针，线更牢。",en:"Go forward, then back into the previous hole for strength."}, photo:STITCH_PHOTOS_QUIZ[2], draw:()=>drawBack()},
+  {key:"overcast", name:{zh:"缲针缝",en:"Overcast stitch"}, use:{zh:"包住布边，减少散开（简易包边）",en:"Wrap the edge to reduce fraying"}, tips:{zh:"一排斜线包住布边。",en:"A row of diagonal stitches casting over the edge."}, photo:STITCH_PHOTOS_QUIZ[3], draw:()=>drawOvercast()},
+  {key:"herringbone", name:{zh:"千鸟缝",en:"Herringbone stitch"}, use:{zh:"装饰/固定折边（也可用于压住边缘）",en:"Decorative / secure hems and edges"}, tips:{zh:"斜上斜下交叉，并在上下线做小回针咬布。",en:"Cross diagonals with small backstitch ‘bites’."}, photo:STITCH_PHOTOS_QUIZ[4], draw:()=>drawHerringbone()},
+  {key:"blanket", name:{zh:"锁边缝",en:"Blanket stitch"}, use:{zh:"防止布边散开（布边更牢、更整齐）",en:"Prevent edge fraying (strong, neat edge)"}, tips:{zh:"布边一排竖脚，上方有小扣环。",en:"Vertical legs + looped top."}, photo:STITCH_PHOTOS_QUIZ[5], draw:()=>drawBlanket()},
+];
+
+let currentQuiz=null;
+
+function applyQuizView(){
+  const btn=document.getElementById('toggleView');
+  if(QUIZ_VIEW==="photo"){
+    photoEl.style.display="block";
+    cvQuiz.style.display="none";
+    btn.textContent=UI[LANG].toggleToDiagram;
+  }else{
+    photoEl.style.display="none";
+    cvQuiz.style.display="block";
+    btn.textContent=UI[LANG].toggleToPhoto;
+  }
+}
+
+function buildQuizChoices(){
+  nameChoices.innerHTML="";
+  useChoices.innerHTML="";
+  pickedName=null;
+  pickedUse=null;
+
+  const names = shuffle(stitchBankQuiz.map(s=>s.name[LANG]));
+  names.forEach(n=>{
+    const b=document.createElement('button');
+    b.className="btn";
+    b.textContent=n;
+    b.addEventListener('click', ()=>{
+      [...nameChoices.querySelectorAll("button")].forEach(x=>x.classList.remove("primary"));
+      b.classList.add("primary");
+      pickedName=n;
+      const correct = (n === currentQuiz.name[LANG]);
+      showToast(correct ? UI[LANG].s1ok : UI[LANG].s1no, correct);
+      if(pickedName===currentQuiz.name[LANG] && pickedUse===currentQuiz.use[LANG]){
+        setTimeout(()=>showToast(UI[LANG].bothok,true), 220);
+      }
+    });
+    nameChoices.appendChild(b);
+  });
+
+  const correctUse=currentQuiz.use[LANG];
+  const distract=shuffle(stitchBankQuiz.filter(s=>s.key!==currentQuiz.key).map(s=>s.use[LANG])).slice(0,3);
+  shuffle([correctUse, ...distract]).forEach(u=>{
+    const b=document.createElement('button');
+    b.className="btn";
+    b.textContent=u;
+    b.addEventListener('click', ()=>{
+      [...useChoices.querySelectorAll("button")].forEach(x=>x.classList.remove("primary"));
+      b.classList.add("primary");
+      pickedUse=u;
+      const correct = (u === correctUse);
+      showToast(correct ? UI[LANG].s2ok : UI[LANG].s2no, correct);
+      if(pickedName===currentQuiz.name[LANG] && pickedUse===correctUse){
+        setTimeout(()=>showToast(UI[LANG].bothok,true), 220);
+      }
+    });
+    useChoices.appendChild(b);
+  });
+}
+
+function nextQuizQuestion(){
+  currentQuiz = shuffle(stitchBankQuiz)[0];
+  photoEl.src = currentQuiz.photo;
+  currentQuiz.draw();
+  metaEl.textContent = currentQuiz.tips[LANG];
+  buildQuizChoices();
+  applyQuizView();
+}
+
+document.getElementById('nextQ').addEventListener('click', nextQuizQuestion);
+document.getElementById('showAns').addEventListener('click', ()=>{
+  if(!currentQuiz) return;
+  alert((LANG==="zh" ? "答案：" : "Answer: ") + currentQuiz.name[LANG] + " — " + currentQuiz.use[LANG]);
+});
+document.getElementById('toggleView').addEventListener('click', ()=>{
+  QUIZ_VIEW = (QUIZ_VIEW==="photo") ? "diagram" : "photo";
+  applyQuizView();
+});
+window.addEventListener('keydown', (e)=>{
+  if(e.key.toLowerCase()==='n'){
+    if(document.getElementById('quiz').style.display!=='none') nextQuizQuestion();
+  }
+});
+
+/* =========================================================
+   Game 3: Fabric Simulator (correct/wrong + tips) NO blanket
+========================================================= */
+const cvSim = document.getElementById("cvSim");
+const sctx = cvSim.getContext("2d");
+
+const stitchSel = document.getElementById("stitchSel");
+const levelSel = document.getElementById("levelSel");
+const simHint = document.getElementById("simHint");
+const modeBtn = document.getElementById("modeBtn");
+const faceBtn = document.getElementById("faceBtn");
+const undoBtn = document.getElementById("undoBtn");
+const clearBtn = document.getElementById("clearBtn");
+const checkBtn = document.getElementById("checkBtn");
+const diagBox = document.getElementById("diagBox");
+
+let TEACHING = true;
+let FACE = "front";
+let LEVEL = 1;
+
+let hover = {x:0,y:0,inside:false};
+let clicksSim = [];
+let currentSim = null;
+let guidesSim = [];
+
+function drawFabricSim(){
+  sctx.fillStyle="#fff";
+  sctx.fillRect(0,0,cvSim.width,cvSim.height);
+
+  sctx.strokeStyle="#eef0f7"; sctx.lineWidth=1;
+  for(let x=0;x<=cvSim.width;x+=24){ sctx.beginPath(); sctx.moveTo(x,0); sctx.lineTo(x,cvSim.height); sctx.stroke(); }
+  for(let y=0;y<=cvSim.height;y+=24){ sctx.beginPath(); sctx.moveTo(0,y); sctx.lineTo(cvSim.width,y); sctx.stroke(); }
+
+  const edgeY=360;
+  sctx.fillStyle="#f7f8ff";
+  sctx.fillRect(0, edgeY, cvSim.width, cvSim.height-edgeY);
+
+  sctx.strokeStyle="#111"; sctx.lineWidth=3;
+  sctx.beginPath(); sctx.moveTo(80, edgeY); sctx.lineTo(920, edgeY); sctx.stroke();
+
+  sctx.setLineDash([7,7]);
+  sctx.strokeStyle="#222"; sctx.lineWidth=2;
+  sctx.beginPath(); sctx.moveTo(80, 210); sctx.lineTo(920, 210); sctx.stroke();
+  sctx.setLineDash([]);
+}
+
+function makeRunningGuidesSim(x1,y,x2,segments){
+  const pts=[];
+  for(let i=0;i<=segments;i++){
+    const t=i/segments;
+    pts.push({x:x1+(x2-x1)*t, y});
+  }
+  return pts;
+}
+
+function makeBackGuidesSim(){
+  // 从 B 开始：B→A→C→B→D→C→E→D...
+  const pts = [];
+  const y = 210;
+  const x0 = 140;        // A
+  const stitchLen = 65;
+  const steps = 10;
+
+  const A = { x: x0, y };
+  const fwd = [];
+  for(let k=1; k<=steps; k++){
+    fwd.push({ x: x0 + k*stitchLen, y }); // B, C, D...
+  }
+  for(let i=0; i<fwd.length; i++){
+    const cur = fwd[i];
+    const back = (i===0) ? A : fwd[i-1];
+    pts.push(cur);
+    pts.push(back);
+  }
+  return pts;
+}
+
+function makeOvercastGuidesSim(){
+  const pts = [];
+  const edgeY = 360;
+  const topY  = edgeY - 95;
+  const dxIn  = 18;
+  let x = 150;
+
+  const step = 70;
+  const rounds = 10;
+
+  pts.push({ x: x - dxIn, y: topY });
+  for(let i=0;i<rounds;i++){
+    pts.push({ x: x, y: edgeY });
+    x += step;
+    pts.push({ x: x - dxIn, y: topY });
+  }
+  return pts;
+}
+
+function makeHerringboneGuidesSim(){
+  const pts = [];
+  const yMid = 210;
+  const yTop = yMid - 55;
+  const yBot = yMid + 55;
+
+  let x = 140;
+  const step = 90;
+  const upDx = 45;
+  const bite = 18;
+  const rounds = 7;
+
+  pts.push({ x, y: yBot });
+  for(let i=0;i<rounds;i++){
+    const topIn  = { x: x + upDx, y: yTop };
+    const topOut = { x: topIn.x - bite, y: yTop };
+    const botIn  = { x: x + step, y: yBot };
+    const botOut = { x: botIn.x - bite, y: yBot };
+    pts.push(topIn); pts.push(topOut); pts.push(botIn); pts.push(botOut);
+    x += step;
+  }
+  return pts;
+}
+
+const stitchDefsSim = [
+  {
+    key:"baste",
+    name:{zh:"疏缝", en:"Basting"},
+    hint:{zh:"针脚长、线松：用来暂时固定布料。", en:"Long, loose stitches for temporary holding."},
+    makeGuides: ()=> makeRunningGuidesSim(110,210,860,9)
+  },
+  {
+    key:"running",
+    name:{zh:"细缝", en:"Running stitch"},
+    hint:{zh:"针脚短而均匀：一般缝合更整齐。", en:"Short, even stitches for neat seams."},
+    makeGuides: ()=> makeRunningGuidesSim(110,210,860,18)
+  },
+  {
+    key:"back",
+    name:{zh:"回针缝", en:"Back stitch"},
+    hint:{zh:"顺序：B→A→C→B→D→C…（先前进再回针）", en:"Sequence: B→A→C→B→D→C… (forward then backtrack)."},
+    makeGuides: ()=> makeBackGuidesSim()
+  },
+  {
+    key:"overcast",
+    name:{zh:"缲针缝", en:"Overcast stitch"},
+    hint:{zh:"一排斜线包住布边，减少散开（方向要一致）。", en:"Diagonal casts over the edge (keep direction consistent)."},
+    makeGuides: ()=> makeOvercastGuidesSim()
+  },
+  {
+    key:"herringbone",
+    name:{zh:"千鸟缝", en:"Herringbone stitch"},
+    hint:{zh:"斜上斜下交叉，并在上下线做小回针咬布。", en:"Cross diagonals with small backstitch ‘bites’."},
+    makeGuides: ()=> makeHerringboneGuidesSim()
+  },
+];
+
+function rebuildSimSelect(){
+  stitchSel.innerHTML="";
+  stitchDefsSim.forEach(d=>{
+    const opt=document.createElement("option");
+    opt.value=d.key;
+    opt.textContent=d.name[LANG];
+    stitchSel.appendChild(opt);
+  });
+  if(!currentSim) currentSim = stitchDefsSim[0];
+  stitchSel.value=currentSim.key;
+}
+
+function setSimStitch(key){
+  currentSim = stitchDefsSim.find(d=>d.key===key) || stitchDefsSim[0];
+  guidesSim = currentSim.makeGuides();
+  clicksSim = [];
+  simHint.innerHTML = `<b>${UI[LANG].tipsPrefix}</b>${currentSim.hint[LANG]}`;
+  diagBox.textContent = UI[LANG].dash;
+  redrawSim();
+}
+
+function setLevel(n){
+  LEVEL = n;
+  if(LEVEL===1){ TEACHING = true; }
+  modeBtn.textContent = TEACHING ? UI[LANG].teachOn : UI[LANG].teachOff;
+  redrawSim();
+}
+
+function toggleFace(){
+  FACE = (FACE==="front") ? "back" : "front";
+  faceBtn.textContent = (FACE==="front") ? UI[LANG].faceFront : UI[LANG].faceBack;
+  redrawSim();
+}
+
+function drawGuideDotsSim(){
+  if(!TEACHING) return;
+  if(LEVEL===3) return;
+
+  const showIdx = new Set();
+  const next = clicksSim.length;
+
+  if(LEVEL===1){
+    for(let i=0;i<guidesSim.length;i++) showIdx.add(i);
+  }else if(LEVEL===2){
+    showIdx.add(0);
+    showIdx.add(guidesSim.length-1);
+    if(next < guidesSim.length) showIdx.add(next);
+  }
+
+  for(const i of showIdx){
+    const g=guidesSim[i];
+    const isNext=(i===next);
+    sctx.beginPath();
+    sctx.arc(g.x,g.y,isNext?8:6,0,Math.PI*2);
+    sctx.fillStyle=isNext?"rgba(17,17,17,0.22)":"rgba(17,17,17,0.10)";
+    sctx.fill();
+    sctx.strokeStyle="rgba(17,17,17,0.20)";
+    sctx.lineWidth=2;
+    sctx.stroke();
+  }
+}
+
+function drawPunctureSim(p){
+  // 更清晰的针孔
+  sctx.save();
+  sctx.beginPath(); sctx.arc(p.x,p.y,8,0,Math.PI*2);
+  sctx.fillStyle="rgba(0,0,0,0.055)"; sctx.fill();
+
+  sctx.beginPath(); sctx.arc(p.x,p.y,3.6,0,Math.PI*2);
+  sctx.fillStyle="rgba(0,0,0,0.22)"; sctx.fill();
+
+  sctx.beginPath(); sctx.arc(p.x-1.4,p.y-1.4,1.3,0,Math.PI*2);
+  sctx.fillStyle="rgba(255,255,255,0.9)"; sctx.fill();
+  sctx.restore();
+}
+
+function drawThreadSim(){
+  if(clicksSim.length < 2){
+    if(clicksSim.length===1) drawPunctureSim(clicksSim[0]);
+    return;
+  }
+
+  // 先画背面，再画正面（层次更清楚）
+  for(let i=0;i<clicksSim.length-1;i++){
+    const a=clicksSim[i], b=clicksSim[i+1];
+    let isTop = (i % 2 === 0);
+    if(FACE==="back") isTop = !isTop;
+
+    if(isTop) continue;
+    sctx.save();
+    sctx.lineCap="round"; sctx.lineJoin="round";
+    sctx.setLineDash([10,10]);
+    sctx.strokeStyle="rgba(30,91,255,0.32)";
+    sctx.lineWidth=7;
+    sctx.beginPath(); sctx.moveTo(a.x,a.y); sctx.lineTo(b.x,b.y); sctx.stroke();
+    sctx.restore();
+  }
+
+  for(let i=0;i<clicksSim.length-1;i++){
+    const a=clicksSim[i], b=clicksSim[i+1];
+    let isTop = (i % 2 === 0);
+    if(FACE==="back") isTop = !isTop;
+
+    if(!isTop) continue;
+    sctx.save();
+    sctx.lineCap="round"; sctx.lineJoin="round";
+    sctx.setLineDash([]);
+
+    // 更清楚的正面线：更粗 + 高亮 + 阴影
+    sctx.strokeStyle="rgba(30,91,255,0.98)";
+    sctx.lineWidth=9;
+    sctx.shadowColor="rgba(0,0,0,0.18)";
+    sctx.shadowBlur=7;
+    sctx.shadowOffsetY=2;
+
+    sctx.beginPath(); sctx.moveTo(a.x,a.y); sctx.lineTo(b.x,b.y); sctx.stroke();
+
+    // 细高光
+    sctx.shadowColor="transparent";
+    sctx.strokeStyle="rgba(255,255,255,0.45)";
+    sctx.lineWidth=3;
+    sctx.beginPath(); sctx.moveTo(a.x,a.y); sctx.lineTo(b.x,b.y); sctx.stroke();
+
+    sctx.restore();
+  }
+
+  for(const p of clicksSim) drawPunctureSim(p);
+}
+
+function drawNeedleCursor(){
+  if(!hover.inside) return;
+  const x=hover.x, y=hover.y;
+
+  sctx.save();
+  sctx.translate(x,y);
+  sctx.rotate(-0.35);
+
+  sctx.strokeStyle="rgba(0,0,0,0.18)";
+  sctx.lineWidth=12;
+  sctx.beginPath(); sctx.moveTo(-55,5); sctx.lineTo(55,5); sctx.stroke();
+
+  sctx.strokeStyle="#c7c9d6";
+  sctx.lineWidth=8;
+  sctx.beginPath(); sctx.moveTo(-55,0); sctx.lineTo(55,0); sctx.stroke();
+
+  sctx.fillStyle="#9aa0b3";
+  sctx.beginPath();
+  sctx.moveTo(55,0); sctx.lineTo(74,6); sctx.lineTo(74,-6);
+  sctx.closePath(); sctx.fill();
+
+  sctx.strokeStyle="rgba(0,0,0,0.32)";
+  sctx.lineWidth=3;
+  sctx.beginPath();
+  sctx.ellipse(-48,0,7,4,0,0,Math.PI*2);
+  sctx.stroke();
+
+  sctx.restore();
+}
+
+function redrawSim(){
+  drawFabricSim();
+  drawGuideDotsSim();
+  drawThreadSim();
+  drawNeedleCursor();
+}
+
+function canvasPos(evt){
+  const r=cvSim.getBoundingClientRect();
+  return {
+    x:(evt.clientX-r.left)*(cvSim.width/r.width),
+    y:(evt.clientY-r.top)*(cvSim.height/r.height)
+  };
+}
+
+function canClickNow(){
+  if(LEVEL===1){
+    return clicksSim.length < guidesSim.length;
+  }
+  return clicksSim.length < Math.max(guidesSim.length * 2, 60);
+}
+
+/* ---------- 检查：输出 对/不对（无ABC） + 建议 ---------- */
+function checkSim(){
+  if(clicksSim.length < 6){
+    diagBox.textContent = UI[LANG].needMore;
+    showToast(UI[LANG].improve, false);
+    return;
+  }
+
+  const key=currentSim.key;
+  const tips=[];
+
+  const segLens=[];
+  const ang=[];
+  const ys=clicksSim.map(p=>p.y);
+
+  for(let i=0;i<clicksSim.length-1;i++){
+    segLens.push(dist(clicksSim[i], clicksSim[i+1]));
+    ang.push(angleDeg(clicksSim[i], clicksSim[i+1]));
+  }
+  const mlen=mean(segLens);
+  const dev=mean(segLens.map(l=>Math.abs(l-mlen)));
+  const ySpan=Math.max(...ys)-Math.min(...ys);
+
+  const angAbs = ang.map(a=>{
+    let x = Math.abs(a);
+    while(x > 180) x -= 180;
+    if(x > 90) x = 180 - x;
+    return x;
+  });
+
+  const nearHorizontalRatio = angAbs.filter(a=>a<18).length / Math.max(1, angAbs.length);
+
+  let pass = true;
+
+  if(key==="baste"){
+    const longOK = mlen >= 45;
+    const lineOK = ySpan <= 55;
+    const horizOK = nearHorizontalRatio >= 0.70;
+    pass = longOK && lineOK && horizOK;
+
+    if(!longOK) tips.push(LANG==="zh" ? "疏缝针脚可以再长一点。" : "Make basting stitches longer.");
+    if(!lineOK) tips.push(LANG==="zh" ? "尽量沿同一条线前进，不要上下大幅折线。" : "Stay on one line (avoid big up/down).");
+    if(!horizOK) tips.push(LANG==="zh" ? "疏缝以水平长针为主，线段更接近水平。" : "Basting should be mostly horizontal.");
+  }
+
+  if(key==="running"){
+    const shortOK = mlen <= 55;
+    const lineOK = ySpan <= 45;
+    const horizOK = nearHorizontalRatio >= 0.75;
+    const uniformOK = dev <= 22;
+    pass = shortOK && lineOK && horizOK && uniformOK;
+
+    if(!shortOK) tips.push(LANG==="zh" ? "细缝针脚偏长，可以缩短一点。" : "Stitches are too long for running stitch.");
+    if(!uniformOK) tips.push(LANG==="zh" ? "针距不太均匀，尽量每一针接近。" : "Uneven spacing—keep stitches similar.");
+    if(!lineOK) tips.push(LANG==="zh" ? "尽量走直线，减少上下跳动。" : "Keep a straighter line.");
+    if(!horizOK) tips.push(LANG==="zh" ? "线段角度应更接近水平。" : "Segments should be more horizontal.");
+  }
+
+  if(key==="back"){
+    let backCount=0;
+    for(let i=0;i<clicksSim.length-1;i++){
+      const dx = clicksSim[i+1].x - clicksSim[i].x;
+      if(dx < -10) backCount++;
+    }
+    pass = (backCount >= 2);
+
+    if(!pass) tips.push(LANG==="zh" ? "回针缝要出现“回针动作”（会有向左回）。" : "Back stitch needs backtracking (some backward moves).");
+  }
+
+  if(key==="overcast"){
+    const diagRatio = angAbs.filter(a=>a>=25 && a<=75).length / Math.max(1, angAbs.length);
+    const signs = ang.map(a=>Math.sign(a)).filter(s=>s!==0);
+    const same = signs.length ? (signs.filter(s=>s===signs[0]).length / signs.length) : 1;
+    const edgeY=360;
+    const nearEdge = clicksSim.filter(p=>Math.abs(p.y-edgeY)<=110).length / clicksSim.length;
+
+    pass = (diagRatio >= 0.65) && (same >= 0.65) && (nearEdge >= 0.65) && (dev <= 30);
+
+    if(diagRatio < 0.65) tips.push(LANG==="zh" ? "缲针缝应以斜线包边为主，斜线比例要更高。" : "Overcast should be mostly diagonal casts.");
+    if(same < 0.65) tips.push(LANG==="zh" ? "斜线方向要一致（同一边）。" : "Keep the same slant direction.");
+    if(nearEdge < 0.65) tips.push(LANG==="zh" ? "位置要靠近布边线进行。" : "Work closer to the edge line.");
+    if(dev > 30) tips.push(LANG==="zh" ? "针距不太稳定，尽量更一致。" : "Spacing is uneven—aim for consistency.");
+  }
+
+  if(key==="herringbone"){
+    const spanOK = ySpan >= 80;
+
+    let biteLike=0;
+    for(let i=0;i<clicksSim.length-1;i++){
+      const dy = Math.abs(clicksSim[i+1].y - clicksSim[i].y);
+      const dx = Math.abs(clicksSim[i+1].x - clicksSim[i].x);
+      if(dy < 10 && dx > 8 && dx < 40) biteLike++;
+    }
+    const biteOK = biteLike >= 2;
+    pass = spanOK && biteOK;
+
+    if(!spanOK) tips.push(LANG==="zh" ? "千鸟缝要斜上斜下交叉，上下跨度再大一点。" : "Use more vertical span (go up and down).");
+    if(!biteOK) tips.push(LANG==="zh" ? "上下线可加入“小回针咬布”的短短一段。" : "Add small backstitch ‘bites’ on top/bottom lines.");
+  }
+
+  if(tips.length===0){
+    tips.push(LANG==="zh" ? "看起来不错！可以切换背面观察线在布下的走向。" : "Looks good! Switch to back view to inspect the underside path.");
+  }
+
+  const headline = pass ? UI[LANG].pass : UI[LANG].improve;
+  diagBox.textContent = headline + "： " + tips.join("；");
+  showToast(headline, pass);
+}
+
+/* ---------- events ---------- */
+stitchSel.addEventListener("change", ()=> setSimStitch(stitchSel.value));
+levelSel.addEventListener("change", ()=> setLevel(parseInt(levelSel.value,10)));
+
+modeBtn.addEventListener("click", ()=>{
+  TEACHING = !TEACHING;
+  modeBtn.textContent = TEACHING ? UI[LANG].teachOn : UI[LANG].teachOff;
+  redrawSim();
+});
+faceBtn.addEventListener("click", toggleFace);
+
+undoBtn.addEventListener("click", ()=>{
+  if(clicksSim.length>0){
+    clicksSim.pop();
+    redrawSim();
+  }
+});
+clearBtn.addEventListener("click", ()=>{
+  clicksSim=[];
+  diagBox.textContent = UI[LANG].dash;
+  redrawSim();
+});
+checkBtn.addEventListener("click", checkSim);
+
+window.addEventListener("keydown",(e)=>{
+  const k=e.key.toLowerCase();
+  if(k==="m") modeBtn.click();
+  if(k==="z") undoBtn.click();
+  if(k==="c") clearBtn.click();
+});
+
+cvSim.addEventListener("mousemove",(e)=>{
+  hover={...canvasPos(e),inside:true};
+  redrawSim();
+});
+cvSim.addEventListener("mouseleave",()=>{
+  hover.inside=false; redrawSim();
+});
+cvSim.addEventListener("click",(e)=>{
+  if(!canClickNow()) return;
+
+  const p=canvasPos(e);
+
+  if(LEVEL===1){
+    const idx = clicksSim.length;
+    const g = guidesSim[idx];
+    if(!g) return;
+    if(dist(p,g) > 60) return; // strict guide
+  }
+
+  clicksSim.push(p);
+  redrawSim();
+});
+
+/* =========================================================
+   Language apply
+========================================================= */
+function applyLang(){
+  document.getElementById("title").innerHTML = `<span class="brandDot"></span> ${UI[LANG].title}`;
+  document.getElementById("subtitle").textContent = UI[LANG].subtitle;
+
+  document.getElementById("tabTools").textContent = UI[LANG].tabTools;
+  document.getElementById("tabQuiz").textContent = UI[LANG].tabQuiz;
+  document.getElementById("tabSim").textContent = UI[LANG].tabSim;
+
+  document.getElementById("pillHotkey").innerHTML = UI[LANG].hotkey;
+  document.getElementById("toggleLang").textContent = (LANG==="zh") ? "EN" : "中文";
+  document.getElementById("resetAll").textContent = UI[LANG].resetAll;
+
+  document.getElementById("toolsH2").textContent = UI[LANG].toolsH2;
+  document.getElementById("toolsDesc").textContent = UI[LANG].toolsDesc;
+  document.getElementById("newTools").textContent = UI[LANG].newTools;
+  document.getElementById("toolsHint").textContent = UI[LANG].toolsHint;
+  document.getElementById("toolsFooter").textContent = UI[LANG].toolsFooter;
+
+  document.getElementById("quizH2").textContent = UI[LANG].quizH2;
+  document.getElementById("quizDesc").textContent = UI[LANG].quizDesc;
+  document.getElementById("nextQ").textContent = UI[LANG].nextQ;
+  document.getElementById("showAns").textContent = UI[LANG].showAns;
+  document.getElementById("quizHint").textContent = UI[LANG].quizHint;
+  document.getElementById("q1Title").textContent = UI[LANG].q1Title;
+  document.getElementById("q2Title").textContent = UI[LANG].q2Title;
+  document.getElementById("quizNote").textContent = UI[LANG].quizNote;
+
+  document.getElementById("simH2").textContent = UI[LANG].simH2;
+  document.getElementById("simDesc").textContent = UI[LANG].simDesc;
+  document.getElementById("lblStitch").textContent = UI[LANG].stitch;
+  document.getElementById("lblLevel").textContent = UI[LANG].level;
+
+  levelSel.options[0].textContent = UI[LANG].level1;
+  levelSel.options[1].textContent = UI[LANG].level2;
+  levelSel.options[2].textContent = UI[LANG].level3;
+
+  modeBtn.textContent = TEACHING ? UI[LANG].teachOn : UI[LANG].teachOff;
+  faceBtn.textContent = (FACE==="front") ? UI[LANG].faceFront : UI[LANG].faceBack;
+  undoBtn.textContent = UI[LANG].undo;
+  clearBtn.textContent = UI[LANG].clear;
+  checkBtn.textContent = UI[LANG].check;
+  document.getElementById("hintTitle").textContent = UI[LANG].hintTitle;
+
+  newToolsSet();
+  nextQuizQuestion();
+  rebuildSimSelect();
+  setSimStitch(currentSim ? currentSim.key : stitchDefsSim[0].key);
+  setLevel(parseInt(levelSel.value,10));
+}
+
+document.getElementById("toggleLang").addEventListener("click", ()=>{
+  LANG = (LANG==="zh") ? "en" : "zh";
+  applyLang();
+});
+
+document.getElementById("resetAll").addEventListener("click", ()=>{
+  newToolsSet();
+  nextQuizQuestion();
+  setSimStitch(currentSim ? currentSim.key : stitchDefsSim[0].key);
+  diagBox.textContent = UI[LANG].dash;
+  showToast(LANG==="zh" ? "已重置" : "Reset done", true);
+});
+
+/* =========================================================
+   Init
+========================================================= */
+applyLang();
+</script>
+</body>
+</html>
